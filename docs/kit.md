@@ -228,9 +228,13 @@ and nothing is recorded while monitoring is paused.
 The latch turns **on** when the hottest emergency sensor
 (`safetyPolicy.emergencySensorPrefixes`) reaches `emergencyTemperature` (95 °C), and turns **off**
 only at `emergencyTemperature − alertHysteresis` (90 °C). While it is on, every fan is planned at
-`maxRPM`, even under the Automatic profile. User applies evaluate the same latch, so they cannot
-drop an active override inside the hysteresis band. The state is published as
-`emergencyOverrideActive`. Fans are forced only while a session is open; the override never opens
+`maxRPM`, whatever the profile, except the built-in Automatic profile
+(`FanControlEngine.emergencyApplies(to:)`): Automatic leaves the fans to the SMC even when hot.
+User applies evaluate the same latch, so they cannot drop an active override inside the hysteresis
+band, except by choosing Automatic. The latch keeps tracking under Automatic, so switching to
+Automatic releases an active override at once (fans back to the SMC), and switching away from
+Automatic while the latch is on engages it at once. The state is published as
+`emergencyOverrideActive` (latch on and the active profile is not Automatic). Fans are forced only while a session is open; the override never opens
 a session itself. The latch resets when the SMC reader is reopened.
 
 ### Write throttle
@@ -514,7 +518,7 @@ provisional.
 | Custom 2 | `…000000000022` | Default: every fan at 3500 RPM | per-fan modes, curves and name |
 
 - Constant RPMs are clamped to each fan's `Mn…Mx` when applied. The emergency override still
-  forces max when the Mac is hot, whatever the profile.
+  forces max when the Mac is hot, under every profile except Automatic.
 - **Boost runs loud at idle by design.** `agg:cpu` is the hottest core, which idles at about
   72–78 °C on Mac14,9, so Boost runs at about 5500–6100 RPM at idle. It reaches full speed 10 °C
   below the emergency threshold. To retune it, copy it into a custom slot.
@@ -555,7 +559,8 @@ automation (F3). Both go through one arbiter; neither calls `applyProfile` itsel
   per-app profiles, `.emergency`: reserved). A profile change the arbiter did not make is a
   manual selection: it wins until the automatic winner changes to another profile (the next
   transition) or `resumeAutomation()`, and becomes the new default (baseline). The
-  manager's 95 °C emergency override is independent of this and always forces every fan to maximum.
+  manager's 95 °C emergency override is independent of this and forces every fan to maximum
+  under any profile except Automatic.
 - **`FanProfileArbiter`** (Kit, `@MainActor @Observable`, `.shared`): applies the decision
   through `FanProfileHosting` (`FanControlManager` conforms: `applyProfile(profile.resolved(for: fans))`)
   only when it differs from the active profile; a failed decision is not retried until it
@@ -633,7 +638,7 @@ error) and whose `onResume` it sets.
 | Layer | Behaviour |
 |---|---|
 | Manual | A profile the user picks by hand (classified by the arbiter, `manualSelectionNotification`) is never replaced. The engine disengages *without* returning and pauses for `manualOverrideMinutes` (15 / 30 / 60 / 120, or 0 = until resumed / disabled and re-enabled); its `.workload` claim is withdrawn meanwhile **without** ending the arbiter's manual override (`endsManualOverride: false`), so a stale workload profile cannot come back through the Power status line's "Resume" and power-rule transitions still count. |
-| Emergency | While `emergencyOverrideActive`, decisions are held (no switch either way). The override itself forces max under any profile, the manual one included (see "Emergency override"). |
+| Emergency | While `emergencyOverrideActive`, decisions are held (no switch either way). The override itself forces max under any profile except Automatic, the manual one included (see "Emergency override"); under Automatic it never engages, so it does not hold switching either. |
 | Workload | Enabled app rules in list order (`running` or `frontmost`), then the sustained-load rule. |
 | Power (F2) | Its own `.power` claim; it wins whenever no workload claim is set. |
 | Default | The arbiter's baseline (the profile active at the first claim, or the last manual pick). |

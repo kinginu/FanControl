@@ -2,6 +2,15 @@
 
 All notable changes to this package are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). The XPC contract between the app and the helper has its own number, `FanControlHelperConstants.protocolVersion`, which is listed with each release.
 
+## [Unreleased]
+
+Helper XPC protocol **version 2** (unchanged; the helper does not need to be reinstalled for this change).
+
+### Changed
+
+- The emergency override (every fan at maximum from `SafetyPolicy.emergencyTemperature`) no longer engages while the active profile is the built-in Automatic profile: Automatic leaves the fans to the SMC even when hot. There is no setting for this. Every other profile, including a custom one whose fans are all automatic, behaves as before. The latch keeps tracking under Automatic, so choosing Automatic releases an active override at once (fans back to the SMC), and leaving Automatic while the latch is on engages it at once. `emergencyOverrideActive` stays `false` under Automatic, so it no longer holds workload switching there. New: `FanControlEngine.emergencyApplies(to:)`; `FanControlEngine.plan` honours it.
+- FanControlUI: the Power Profiles rules footer now says the safety override applies under every profile except Automatic. A host that ships its own strings table needs the new key.
+
 ## [1.0.1] — 2026-10-21
 
 Helper XPC protocol **version 2** (unchanged; no helper rebuild needed for the protocol).

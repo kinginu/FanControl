@@ -152,5 +152,5 @@ hardware `Mn…Mx`, and it ends every session — close, client disconnect or cr
 with `F<n>Md ← 0`, which returns the fan to the SMC. Before sleep it hands forced fans back, and
 after wake it re-applies the session's last targets. The client adds the pre-write range check,
 rollback after a partial failure, drift detection, and the emergency override (every fan at max
-from 95 °C while a session is open). What software cannot cover: SIGKILL of the helper, a kernel
+from 95 °C while a session is open, under every profile except Automatic). What software cannot cover: SIGKILL of the helper, a kernel
 panic or power loss while fans are forced. See the [safety model](../README.md#safety-model).

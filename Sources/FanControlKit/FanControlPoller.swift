@@ -276,9 +276,10 @@ actor FanControlPoller {
         let batch = readSensors(using: reader)
         let sensors = batch.readings
         let highTemp = alertEvaluator.evaluateHighTemperature(sensors: sensors, policy: context.policy)
-        // Evaluated every poll (session or not) so the latch's hysteresis state
-        // is current when a session opens.
-        let emergency = alertEvaluator.evaluateEmergency(sensors: sensors, policy: context.policy)
+        // Evaluated every poll (session or not, Automatic or not) so the latch's
+        // hysteresis state is current when a session opens or the profile changes.
+        let latched = alertEvaluator.evaluateEmergency(sensors: sensors, policy: context.policy)
+        let emergency = latched && FanControlEngine.emergencyApplies(to: context.profile)
         let anomalies = alertEvaluator.evaluateFanAnomaly(fans: fans, currentRPMs: current, targetRPMs: targets)
         let now = Date()
         // Smoothed every poll (session or not) so the UI can show the control
@@ -368,9 +369,10 @@ actor FanControlPoller {
         applyGate.advance()
         try prepareReader()
         let sensors = reader.map { readSensors(using: $0).readings } ?? []
-        // Same latch as the poll loop, so a user action cannot drop an
-        // active emergency override inside the hysteresis band.
-        let emergency = alertEvaluator.evaluateEmergency(sensors: sensors, policy: policy)
+        // Same latch as the poll loop, so a user action cannot drop an active emergency
+        // override inside the hysteresis band (except by choosing Automatic).
+        let latched = alertEvaluator.evaluateEmergency(sensors: sensors, policy: policy)
+        let emergency = latched && FanControlEngine.emergencyApplies(to: profile)
         let now = Date()
         let fans = polledFans
         let controlSensors = smoother.smooth(

@@ -215,8 +215,9 @@ the previous one.
    back with `Md ← 0`. Each poll also re-checks the fan state and rewrites a fan that has drifted,
    for example one that is manual with `Tg < Mn`.
 6. **Emergency override.** While a write session is open, every fan runs at max once an
-   emergency sensor reaches 95 °C. This applies under every profile, including Automatic, and the
-   override turns off again at 90 °C. All three thresholds can be changed within fixed bounds.
+   emergency sensor reaches 95 °C. This applies under every profile except Automatic, which leaves
+   the fans to the SMC even when hot, and the override turns off again at 90 °C. All three
+   thresholds can be changed within fixed bounds.
 7. **Anything else returns the fans to macOS:** quitting the app, turning the feature off,
    "Restore automatic control" (which also recovers manual fans left behind when no session is
    open), uninstalling the helper, rebooting, or an SMC reset.
