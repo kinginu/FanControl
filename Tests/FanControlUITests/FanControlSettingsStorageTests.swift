@@ -44,14 +44,38 @@ struct FanControlSettingsStorageTests {
     }
 
     @Test func storedUserSettingsDecode() throws {
-        let general = try roundTrip(FanControlGeneralSettings.self, storedGeneral)
+        let general = try #require(FanControlGeneralSettings.fromStoredObject(storedGeneral))
         #expect(general.isEnabled)
         #expect(general.pollingInterval == 2)
+        #expect(general.pauseWhenWidgetsHidden) // legacy key pauseWhenNookHidden
         #expect(general.slowPollingOnBattery)   // not stored → default
         let widget = try roundTrip(FanControlWidgetSettings.self, storedWidget)
         #expect(widget.gridSize == .doubleWide)
         #expect(widget.temperatureUnit == .celsius)
         #expect(widget.showFanCurve)            // not stored → default
+    }
+
+    @Test func pauseWhenWidgetsHiddenReadsTheLegacyKey() throws {
+        let legacy = #"{"isEnabled":true,"pauseWhenNookHidden":false}"#
+        let current = #"{"isEnabled":true,"pauseWhenWidgetsHidden":false}"#
+        let both = #"{"pauseWhenNookHidden":true,"pauseWhenWidgetsHidden":false}"#
+        let bothReversed = #"{"pauseWhenNookHidden":false,"pauseWhenWidgetsHidden":true}"#
+        #expect(try #require(FanControlGeneralSettings.fromStoredObject(legacy)).pauseWhenWidgetsHidden == false)
+        #expect(try #require(FanControlGeneralSettings.fromStoredObject(current)).pauseWhenWidgetsHidden == false)
+        #expect(try #require(FanControlGeneralSettings.fromStoredObject(both)).pauseWhenWidgetsHidden == false)
+        #expect(try #require(FanControlGeneralSettings.fromStoredObject(bothReversed)).pauseWhenWidgetsHidden == true)
+        #expect(try #require(FanControlGeneralSettings.fromStoredObject("{}")).pauseWhenWidgetsHidden == true)
+    }
+
+    @Test func pauseWhenWidgetsHiddenWritesOnlyTheNewKey() throws {
+        let legacy = #"{"isEnabled":true,"pauseWhenNookHidden":false}"#
+        let value = try #require(FanControlGeneralSettings.fromStoredObject(legacy))
+        let stored = try #require(value.storedObject as? String)
+        let encoded = try #require(jsonObject(stored))
+        #expect(encoded["pauseWhenNookHidden"] == nil)
+        #expect(encoded["pauseWhenWidgetsHidden"] as? Bool == false)
+        #expect(FanControlGeneralSettings.fromStoredObject(stored) == value)
+        _ = try roundTrip(FanControlGeneralSettings.self, #"{"isEnabled":true,"pauseWhenWidgetsHidden":false}"#)
     }
 
     @Test func readAndWriteThroughStore() throws {

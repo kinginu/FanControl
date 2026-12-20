@@ -721,8 +721,8 @@ sorted-key JSON strings (byte-compatible with Defaults 8.2; `Tests/FanControlUIT
 (`SettingsStore`, `StoredKey`, `@StoredSetting`; `Sources/FanControlUI/Storage/SettingsStore.swift`)
 is internal; a host may compile the same file into its own module for its own settings
 (DynamicNotchApp does, by symlink) — both copies observe the same keys by KVO. Labels are looked up
-in the host's `Localizable.strings` (`Bundle.main`); some strings still name DynamicNotch and the
-Nook. Host-specific glue (DynamicNotch's Nook widgets, Live Activity view, Nook visibility hook)
+in the host's `Localizable.strings` (`Bundle.main`); some strings still name DynamicNotch and its
+Widgets tab. Host-specific glue (DynamicNotch's widgets, Live Activity view, Widgets visibility hook)
 lives in the host app's repository, not in this package.
 
 ## Helper requirement and install status

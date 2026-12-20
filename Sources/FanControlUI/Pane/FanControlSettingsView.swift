@@ -62,9 +62,9 @@ public struct FanControlSettingsView: View {
         .task {
             manager.refreshHelperStatus()
         }
-        // Live data while the pane is open, even with the Nook hidden ("Pause When
-        // Nook Is Hidden"): a hold suspends the pause without changing the host's
-        // request, so closing the pane returns to whatever the Nook state asks for.
+        // Live data while the pane is open, even with the Widgets tab hidden ("Pause When
+        // Widgets Are Hidden"): a hold suspends the pause without changing the host's
+        // request, so closing the pane returns to whatever the Widgets tab state asks for.
         .onAppear { manager.setLiveDataHold(true, for: Self.liveDataHolder) }
         .onDisappear { manager.setLiveDataHold(false, for: Self.liveDataHolder) }
     }

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Whether the "Nook hidden" pause is in effect (`FanControlManager.isPauseInEffect`).
+/// Whether the "Widgets hidden" pause is in effect (`FanControlManager.isPauseInEffect`).
 ///
-/// - `requested`: the host's Nook visibility (`setMonitoringPaused`): `true` while hidden.
-/// - `holders`: views that need live data whatever the Nook state, e.g. the
+/// - `requested`: the host's Widgets tab visibility (`setMonitoringPaused`): `true` while hidden.
+/// - `holders`: views that need live data whatever the Widgets tab state, e.g. the
 ///   settings pane (`setLiveDataHold(_:for:)`). While any hold exists the pause is
 ///   not in effect, so polling runs at the normal interval.
 ///

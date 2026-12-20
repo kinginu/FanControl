@@ -10,6 +10,7 @@ Helper XPC protocol **version 2** (unchanged; the helper does not need to be rei
 
 - The emergency override (every fan at maximum from `SafetyPolicy.emergencyTemperature`) no longer engages while the active profile is the built-in Automatic profile: Automatic leaves the fans to the SMC even when hot. There is no setting for this. Every other profile, including a custom one whose fans are all automatic, behaves as before. The latch keeps tracking under Automatic, so choosing Automatic releases an active override at once (fans back to the SMC), and leaving Automatic while the latch is on engages it at once. `emergencyOverrideActive` stays `false` under Automatic, so it no longer holds workload switching there. New: `FanControlEngine.emergencyApplies(to:)`; `FanControlEngine.plan` honours it.
 - FanControlUI: the Power Profiles rules footer now says the safety override applies under every profile except Automatic. A host that ships its own strings table needs the new key.
+- FanControlUI: the host app renamed its Nook to Widgets, and FanControl follows. The General tab toggle "Pause When Nook Is Hidden" is now "Pause When Widgets Are Hidden" (a host that ships its own strings table needs the new key). `FanControlGeneralSettings.pauseWhenNookHidden` is now `pauseWhenWidgetsHidden`, in Swift and in the stored JSON (the `init` parameter too); settings stored with the old field name are still read, and are written back under the new name. Comments and docs use the host's new names.
 
 ## [1.0.1] — 2026-10-21
 
