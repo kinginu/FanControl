@@ -8,7 +8,7 @@ public enum PollingIntervalPolicy {
     public static let allowedRange: ClosedRange<TimeInterval> = 0.5...300
     /// Default interval on battery when `slowOnBattery` is on (seconds).
     public static let defaultBatteryInterval: TimeInterval = 10
-    /// Lower bound of the low-frequency poll while the Nook pause is in effect.
+    /// Lower bound of the low-frequency poll while the Widgets pause is in effect.
     public static let minimumPausedInterval: TimeInterval = 10
     /// The paused interval is this many times the effective interval.
     public static let pausedMultiplier: Double = 5
@@ -27,7 +27,7 @@ public enum PollingIntervalPolicy {
         return min(max(interval, allowedRange.lowerBound), allowedRange.upperBound)
     }
 
-    /// The low-frequency poll while the Nook pause is in effect (session open or
+    /// The low-frequency poll while the Widgets pause is in effect (session open or
     /// alerts kept alive): `max(5 × effective, 10 s)` (not clamped further).
     public static func pausedInterval(effective: TimeInterval) -> TimeInterval {
         max(effective * pausedMultiplier, minimumPausedInterval)

@@ -60,7 +60,7 @@ public struct FanControlGeneralTabView: View {
 
                 Toggle("Slow Down Polling on Battery (10 s)", isOn: $general.slowPollingOnBattery)
                 Toggle("Start Monitoring at Launch", isOn: $general.autoStartMonitoring)
-                Toggle("Pause When Nook Is Hidden", isOn: $general.pauseWhenNookHidden)
+                Toggle("Pause When Widgets Are Hidden", isOn: $general.pauseWhenWidgetsHidden)
                 Toggle("Re-apply Profile After Wake", isOn: $general.reapplyProfileAfterWake)
             }
 

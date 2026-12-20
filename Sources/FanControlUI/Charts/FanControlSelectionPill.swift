@@ -2,8 +2,8 @@
 import SwiftUI
 
 /// The selection highlight: a Liquid Glass capsule on macOS 26 (Apple's selection style),
-/// else an ultra-thin material capsule. (DynamicNotch: mirrors the host's `nookGlass`,
-/// NookWidgetChrome.) `DN_DEBUG_NOGLASS=1` (DEBUG) forces the
+/// else an ultra-thin material capsule. (DynamicNotch: mirrors the host's `widgetsGlass`,
+/// NotchWidgetChrome.) `DN_DEBUG_NOGLASS=1` (DEBUG) forces the
 /// fallback, because glass is not captured by offscreen `cacheDisplay` snapshots.
 public struct FanControlSelectionPill: View {
     #if DEBUG

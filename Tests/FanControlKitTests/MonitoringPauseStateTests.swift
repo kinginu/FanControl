@@ -9,7 +9,7 @@ struct MonitoringPauseStateTests {
         #expect(!state.isInEffect)
         state.requested = true
         #expect(state.isInEffect)
-        // Settings pane opened while the Nook is hidden: live polling.
+        // Settings pane opened while the Widgets tab is hidden: live polling.
         state.setHold(true, for: "settings")
         #expect(!state.isInEffect)
         // Pane closed: back to the requested pause, nothing to restore by hand.

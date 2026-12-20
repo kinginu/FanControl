@@ -112,14 +112,14 @@ public final class FanControlAlertCoordinator {
             manager.slowPollingOnBattery = general.slowPollingOnBattery
         }
         manager.reapplyProfileAfterWake = general.reapplyProfileAfterWake
-        // Keep a slow poll while the Nook is hidden only if some alert can fire.
+        // Keep a slow poll while the Widgets tab is hidden only if some alert can fire.
         let keepAlerts = general.highTemperatureAlertEnabled || general.fanAnomalyAlertEnabled
         if manager.keepAlertsWhilePaused != keepAlerts {
             manager.keepAlertsWhilePaused = keepAlerts
         }
-        // "Pause When Nook Is Hidden" turned off (or the feature disabled) while
-        // paused: nothing else would clear the pause until the Nook opens again.
-        if !(general.isEnabled && general.pauseWhenNookHidden) && manager.isMonitoringPaused {
+        // "Pause When Widgets Are Hidden" turned off (or the feature disabled) while
+        // paused: nothing else would clear the pause until the Widgets tab opens again.
+        if !(general.isEnabled && general.pauseWhenWidgetsHidden) && manager.isMonitoringPaused {
             manager.setMonitoringPaused(false)
         }
         // Alert / emergency / hysteresis (FanControlThresholdSettings, clamped by

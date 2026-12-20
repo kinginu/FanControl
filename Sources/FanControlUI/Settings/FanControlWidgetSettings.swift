@@ -1,7 +1,8 @@
 #if os(macOS)
 // Settings models of the Fan Control widget and the Fan Control settings pane, stored under
 // `FanControlSettingKey.widget` / `.general`. The JSON field names are
-// the stored format (sindresorhus/Defaults 8.2, sorted keys): never rename one.
+// the stored format (sindresorhus/Defaults 8.2, sorted keys): rename one only with a legacy-key
+// fallback in `init(from:)`.
 //
 // Decoding is tolerant (`decodeIfPresent` with defaults) so that adding a field in a later
 // version never resets the user's stored settings.
@@ -14,14 +15,14 @@ import FanControlKit
 
 public struct FanControlWidgetSettings: Codable, CodableStoredValue, Equatable, Hashable, Sendable {
 
-    /// Size of the widget in the Nook grid.
-    /// Raw values match `NookWidget.NookGridSizeType` (medium = 2, doubleWide = 5),
+    /// Size of the widget in the host's widget grid.
+    /// Raw values match `WidgetsGridSizeType` (medium = 2, doubleWide = 5),
     /// and DynamicNotch lays widgets out at `rawValue * 50` points.
     public enum GridSizeChoice: Int, Codable, CaseIterable, Hashable, Sendable {
         case medium = 2
         case doubleWide = 5
 
-        /// Width in points inside the Nook (`gridSizeType * 50`).
+        /// Width in points inside the widget grid (`gridSizeType * 50`).
         public var widthInPoints: CGFloat { CGFloat(rawValue) * 50 }
     }
 
@@ -119,8 +120,8 @@ public struct FanControlGeneralSettings: Codable, CodableStoredValue, Equatable,
     public var pollingInterval: TimeInterval = 2.0
     /// Start monitoring at app launch when the feature is enabled.
     public var autoStartMonitoring: Bool = true
-    /// Pause polling while the Nook (and therefore the widget) is hidden.
-    public var pauseWhenNookHidden: Bool = true
+    /// Pause polling while the host's Widgets tab (and therefore the widget) is hidden.
+    public var pauseWhenWidgetsHidden: Bool = true
     /// Re-apply the active profile after the Mac wakes from sleep.
     public var reapplyProfileAfterWake: Bool = true
     /// Show the high-temperature Live Activity.
@@ -133,23 +134,28 @@ public struct FanControlGeneralSettings: Codable, CodableStoredValue, Equatable,
     public init(isEnabled: Bool = false,
          pollingInterval: TimeInterval = 2.0,
          autoStartMonitoring: Bool = true,
-         pauseWhenNookHidden: Bool = true,
+         pauseWhenWidgetsHidden: Bool = true,
          reapplyProfileAfterWake: Bool = true,
          highTemperatureAlertEnabled: Bool = true,
          fanAnomalyAlertEnabled: Bool = true) {
         self.isEnabled = isEnabled
         self.pollingInterval = pollingInterval
         self.autoStartMonitoring = autoStartMonitoring
-        self.pauseWhenNookHidden = pauseWhenNookHidden
+        self.pauseWhenWidgetsHidden = pauseWhenWidgetsHidden
         self.reapplyProfileAfterWake = reapplyProfileAfterWake
         self.highTemperatureAlertEnabled = highTemperatureAlertEnabled
         self.fanAnomalyAlertEnabled = fanAnomalyAlertEnabled
     }
 
     enum CodingKeys: String, CodingKey {
-        case isEnabled, pollingInterval, autoStartMonitoring, pauseWhenNookHidden,
+        case isEnabled, pollingInterval, autoStartMonitoring, pauseWhenWidgetsHidden,
              reapplyProfileAfterWake, highTemperatureAlertEnabled, fanAnomalyAlertEnabled,
              slowPollingOnBattery
+    }
+
+    /// Field names that are read but no longer written.
+    private enum LegacyCodingKeys: String, CodingKey {
+        case pauseWhenNookHidden
     }
 
     public init(from decoder: Decoder) throws {
@@ -158,7 +164,10 @@ public struct FanControlGeneralSettings: Codable, CodableStoredValue, Equatable,
         isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? d.isEnabled
         pollingInterval = try container.decodeIfPresent(TimeInterval.self, forKey: .pollingInterval) ?? d.pollingInterval
         autoStartMonitoring = try container.decodeIfPresent(Bool.self, forKey: .autoStartMonitoring) ?? d.autoStartMonitoring
-        pauseWhenNookHidden = try container.decodeIfPresent(Bool.self, forKey: .pauseWhenNookHidden) ?? d.pauseWhenNookHidden
+        let legacy = try decoder.container(keyedBy: LegacyCodingKeys.self)
+        pauseWhenWidgetsHidden = try container.decodeIfPresent(Bool.self, forKey: .pauseWhenWidgetsHidden)
+            ?? legacy.decodeIfPresent(Bool.self, forKey: .pauseWhenNookHidden)
+            ?? d.pauseWhenWidgetsHidden
         reapplyProfileAfterWake = try container.decodeIfPresent(Bool.self, forKey: .reapplyProfileAfterWake) ?? d.reapplyProfileAfterWake
         highTemperatureAlertEnabled = try container.decodeIfPresent(Bool.self, forKey: .highTemperatureAlertEnabled) ?? d.highTemperatureAlertEnabled
         fanAnomalyAlertEnabled = try container.decodeIfPresent(Bool.self, forKey: .fanAnomalyAlertEnabled) ?? d.fanAnomalyAlertEnabled

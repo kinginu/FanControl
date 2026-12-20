@@ -130,11 +130,11 @@ extension Optional: StoredValue where Wrapped: StoredValue {
 /// Namespace of the typed setting keys. Declare keys in extensions, Defaults-style:
 ///
 ///     extension StoredKeys {
-///         static let nookSettings = Key<NookSettings>("nookSettings", default: .init())
+///         static let widgetsSettings = Key<WidgetsSettings>("nookSettings", default: .init())
 ///     }
 ///
-/// and use them as `.nookSettings` (`SettingsStore[.nookSettings]`,
-/// `@StoredSetting(.nookSettings)`, `SettingsStore.updates(.nookSettings)`).
+/// and use them as `.widgetsSettings` (`SettingsStore[.widgetsSettings]`,
+/// `@StoredSetting(.widgetsSettings)`, `SettingsStore.updates(.widgetsSettings)`).
 /// (A class so that the static keys declared on it are visible through the
 /// generic subclass, which is what makes the implicit `.name` syntax work.)
 class StoredKeys: @unchecked Sendable {
@@ -342,7 +342,7 @@ private final class DefaultsKeyObserver: NSObject, @unchecked Sendable {
 
 /// A stored setting as a property (the former `@Default(.x)`):
 ///
-///     @StoredSetting(.nookSettings) private var nookSettings
+///     @StoredSetting(.widgetsSettings) private var widgetsSettings
 ///     @StoredSetting("intro") private var intro = true   // untyped name + default
 ///
 /// In SwiftUI views the view re-renders when the setting changes (through the

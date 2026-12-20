@@ -28,7 +28,7 @@ import FanControlXPC
 /// `FanControlPoller` publishes, the profile store and the safety / tuning
 /// settings, and forwards everything else to its components:
 /// - `MonitoringService`: monitoring flag, poll timer, effective interval
-///   (power source), Nook pause / live-data holds;
+///   (power source), Widgets pause / live-data holds;
 /// - `FanController`: apply / session / restore / rollback / termination;
 /// - `HelperCoordinator`: install status, connection handshake, session flag,
 ///   conflicting controllers;
@@ -145,7 +145,7 @@ public final class FanControlManager {
     // MARK: - Monitoring state (`MonitoringService`)
 
     public var isMonitoring: Bool { monitoring.isMonitoring }
-    /// The host's last `setMonitoringPaused` request (Nook hidden). Whether the
+    /// The host's last `setMonitoringPaused` request (Widgets tab hidden). Whether the
     /// slow / stopped polling is actually in effect is `isPauseInEffect`.
     public var isMonitoringPaused: Bool { monitoring.isMonitoringPaused }
     /// `isMonitoringPaused` and no live-data hold (`setLiveDataHold(_:for:)`):
@@ -154,7 +154,7 @@ public final class FanControlManager {
     /// `true` while the Mac runs on battery (`PowerSourceProviding`, IOKit
     /// power-source notifications by default). `false` on AC and on desktops.
     public var isOnBattery: Bool { monitoring.isOnBattery }
-    /// The interval the poll timer uses while the Nook pause is not in effect
+    /// The interval the poll timer uses while the Widgets pause is not in effect
     /// (`PollingIntervalPolicy.effectiveInterval`): `pollingInterval`, or
     /// `max(pollingInterval, batteryPollingInterval)` while `slowPollingOnBattery`
     /// and `isOnBattery`; clamped to 0.5...300 s. The paused low-frequency poll is
@@ -240,7 +240,7 @@ public final class FanControlManager {
     /// When `true` (default), `setMonitoringPaused(true)` without a write session
     /// keeps a slow poll (`max(5 × pollingInterval, 10 s)`, the same rate as with
     /// a session) so the high-temperature and fan-anomaly alerts still fire while
-    /// the Nook is hidden. When `false`, polling stops while paused unless a
+    /// the Widgets tab is hidden. When `false`, polling stops while paused unless a
     /// session is open. The app mirrors "any alert enabled" into this.
     public var keepAlertsWhilePaused: Bool {
         get { monitoring.keepAlertsWhilePaused }
@@ -429,8 +429,8 @@ public final class FanControlManager {
         helper.refreshConflictingControllers()
     }
 
-    /// Call with `true` when the Nook is hidden and `false` when it is shown
-    /// (the host drives it from its Nook visibility).
+    /// Call with `true` when the Widgets tab is hidden and `false` when it is shown
+    /// (the host drives it from its Widgets tab visibility).
     /// While the pause is in effect (`isPauseInEffect`: paused and no live-data
     /// hold) polling slows down to `max(5 × pollingInterval, 10 s)` while a write
     /// session is open (so sensor-based modes and the emergency override keep
@@ -440,9 +440,9 @@ public final class FanControlManager {
         monitoring.setPaused(paused)
     }
 
-    /// A view that shows live data regardless of the Nook (the settings pane)
+    /// A view that shows live data regardless of the Widgets tab (the settings pane)
     /// holds it while visible: `true` on appear, `false` on disappear, with a
-    /// name unique to the view. While any hold exists the Nook pause is not in
+    /// name unique to the view. While any hold exists the Widgets pause is not in
     /// effect (normal polling) and `isMonitoringPaused` keeps the host's request,
     /// so releasing the last hold returns to the paused rate without the view
     /// having to remember or restore the previous pause state.

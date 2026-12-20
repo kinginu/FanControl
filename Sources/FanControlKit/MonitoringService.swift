@@ -5,7 +5,7 @@ import FanControlCore
 
 /// The poll-loop driver of `FanControlManager` (docs/kit.md "Architecture"): the
 /// monitoring flag, the main-run-loop poll timer, the effective interval (power
-/// source aware), and the Nook pause / live-data holds.
+/// source aware), and the Widgets pause / live-data holds.
 ///
 /// It decides *when* to poll; *what* a poll does is `FanControlPoller` (entered
 /// through the `poll` hook, which the facade wires to `refreshNow()`). Main-actor state.
@@ -16,7 +16,7 @@ final class MonitoringService {
     // MARK: - Observable state (forwarded by `FanControlManager`)
 
     private(set) var isMonitoring: Bool = false
-    /// The host's last `setPaused` request (Nook hidden).
+    /// The host's last `setPaused` request (Widgets tab hidden).
     private(set) var isMonitoringPaused: Bool = false
     /// `isMonitoringPaused` and no live-data hold.
     private(set) var isPauseInEffect: Bool = false

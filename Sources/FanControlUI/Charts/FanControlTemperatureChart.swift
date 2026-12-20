@@ -1,7 +1,7 @@
 #if os(macOS)
 // Temperature history chart (Swift Charts) over `FanControlManager.temperatureHistory`:
 // one line per series (CPU (max), GPU (max), SSD `TH0x` by default), broken at gaps > 25 s
-// such as sleep or a paused Nook, downsampled to bucket means, the high-temperature alert
+// such as sleep or a paused Widgets tab, downsampled to bucket means, the high-temperature alert
 // threshold as a dashed red rule with its value, "−5 min" … "now" under it.
 // Series colours are categorical (blue / aqua / violet); red and orange stay reserved for the
 // alert / warm status. Used by DynamicNotch's Temperature widget (host glue in that
@@ -83,7 +83,7 @@ public struct FanControlTemperatureSeries: Identifiable, Sendable {
         }
     }
 
-    /// A gap longer than this breaks the line (sleep, paused Nook, battery polling is ≤ 10 s).
+    /// A gap longer than this breaks the line (sleep, paused Widgets tab, battery polling is ≤ 10 s).
     public static let gapThreshold: TimeInterval = 25
     /// Points per series drawn at most (bucket means; min / max use the raw samples).
     public static let maximumPoints = 180
