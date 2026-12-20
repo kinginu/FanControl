@@ -3,7 +3,8 @@ import Foundation
 /// Safety thresholds applied on top of the user's profile.
 public struct SafetyPolicy: Codable, Hashable, Sendable {
     /// If the hottest emergency sensor reaches this temperature (°C), every fan
-    /// is forced to its maximum speed regardless of profile.
+    /// is forced to its maximum speed, under every profile except the built-in
+    /// Automatic (`FanControlEngine.emergencyApplies(to:)`).
     public var emergencyTemperature: Double = 95
     /// Key prefixes of sensors considered for the emergency override and the
     /// high-temperature alert (Apple Silicon CPU/GPU sensors;
@@ -107,6 +108,12 @@ public enum FanControlEngine {
         return keys
     }
 
+    /// Whether the emergency override may engage under `profile`: every profile
+    /// except the built-in Automatic one, which leaves the fans to the SMC even when hot.
+    public static func emergencyApplies(to profile: FanProfile) -> Bool {
+        profile.id != FanProfile.BuiltInID.automatic
+    }
+
     /// Computes the target RPM for every fan (`nil` value = leave in automatic).
     ///
     /// `.sensor` modes follow the profile's curve (`targetRPM(for:profile:...)`).
@@ -114,7 +121,8 @@ public enum FanControlEngine {
     /// (`TemperatureSmoother`); the result is not yet stabilized (`FanTargetStabilizer`).
     ///
     /// Emergency override: every fan (including automatic ones) is set to its
-    /// `maxRPM` while the emergency is active.
+    /// `maxRPM` while the emergency is active, unless `emergencyApplies(to: profile)`
+    /// is `false` (built-in Automatic), in which case the profile is planned as usual.
     ///
     /// - `isEmergency == nil`: stateless check; the emergency is active if
     ///   `hottestEmergencySensor` is at or above `policy.emergencyTemperature`.
@@ -124,7 +132,9 @@ public enum FanControlEngine {
                             policy: SafetyPolicy, isEmergency: Bool? = nil) -> [Int: Int?] {
         var result: [Int: Int?] = [:]
         let emergency: Bool
-        if let isEmergency {
+        if !emergencyApplies(to: profile) {
+            emergency = false
+        } else if let isEmergency {
             emergency = isEmergency
         } else if let hottest = hottestEmergencySensor(sensors, policy: policy) {
             emergency = hottest.temperature >= policy.emergencyTemperature

@@ -100,7 +100,7 @@ public struct FanControlPowerProfilesSettingsView: View {
             } header: {
                 Text("Rules")
             } footer: {
-                Text("Precedence: a profile you choose by hand, then emergency and workload rules, then power profiles, then your own profile. The all-fans-maximum safety override always applies.")
+                Text("Precedence: a profile you choose by hand, then emergency and workload rules, then power profiles, then your own profile. The all-fans-maximum safety override applies under every profile except Automatic.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

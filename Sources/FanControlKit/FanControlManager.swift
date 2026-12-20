@@ -55,8 +55,8 @@ import FanControlXPC
 ///   the poller) before writing; poll-driven batches planned earlier are
 ///   dropped by the write queue, so a poll cannot undo the apply.
 /// - While a session is open, every poll recomputes `FanControlEngine.plan`
-///   (including the `SafetyPolicy` emergency override, which also applies to
-///   the automatic profile) on smoothed control temperatures, stabilizes the
+///   (including the `SafetyPolicy` emergency override, which applies to every
+///   profile except the built-in Automatic) on smoothed control temperatures, stabilizes the
 ///   result (`FanTargetStabilizer`: deadband, dwell, slew limit; bypassed by the
 ///   emergency override and by explicit applies) and writes only targets that
 ///   moved by more than `writeThresholdRPM`, or mode changes.
@@ -129,7 +129,9 @@ public final class FanControlManager {
     /// hottest emergency sensor reaches `safetyPolicy.emergencyTemperature`, off
     /// at `emergencyTemperature - alertHysteresis`. Evaluated on every poll.
     /// While it is on and a write session is open, every fan is driven to its
-    /// maximum speed regardless of the active profile (also under Automatic).
+    /// maximum speed whatever the active profile, except the built-in Automatic
+    /// (`FanControlEngine.emergencyApplies(to:)`), which leaves the fans to the SMC;
+    /// under Automatic this flag stays `false` while the latch keeps tracking.
     /// Without a session the latch is still reported but nothing is written.
     public internal(set) var emergencyOverrideActive: Bool = false
     public internal(set) var anomalousFanIDs: Set<Int> = [] {

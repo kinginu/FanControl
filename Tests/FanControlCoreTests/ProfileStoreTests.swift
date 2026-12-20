@@ -242,9 +242,9 @@ struct ProfileStoreTests {
                                                     fans: [FanDevice(id: 0, name: "F", minRPM: 1200, maxRPM: 2500)],
                                                     sensors: [], policy: .default, isEmergency: false)
         #expect(quietOnSmallFan == [0: 2500])
-        // The emergency override still forces max over Automatic.
+        // The emergency override never engages under Automatic: the fans stay with the SMC.
         let emergency = FanControlEngine.plan(profile: .automatic(), fans: fans, sensors: [], policy: .default, isEmergency: true)
-        #expect(emergency == [0: 6800, 1: 6800])
+        #expect(emergency == [0: nil, 1: nil])
     }
 
     private enum FanFile { static let ids = FanProfile.fixedProfileIDs }

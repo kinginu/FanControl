@@ -7,7 +7,7 @@ import Foundation
 // - manual: the user picked a profile themselves (widget, menu, settings).
 // - emergency: an automatic claim that must beat the other automations (reserved; e.g. a
 //   thermal rule). NOT the manager's 95 °C safety override, which works below the profile
-//   layer (it forces every fan to maximum whatever profile is active) and always wins.
+//   layer (it forces every fan to maximum under any profile except the built-in Automatic).
 // - workload: per-app / workload profiles (F3).
 // - power: power profiles (F2, `PowerProfileEngine`).
 // - default: the profile the user had chosen last (the baseline automation returns to).
